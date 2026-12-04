@@ -1,4 +1,4 @@
-/* Connects the page to the real cipher code in vigenere.js and aes.js. */
+/* Connects the lesson pages to the cipher code. */
 (function () {
   const $ = (id) => document.getElementById(id);
   const t = window.siteI18n;
@@ -6,19 +6,18 @@
   const checks = $("checks");
   if (checks) {
     const vOk = vigenereSelfTest();
-    const aOk = aesSelfTest();
     const result = (ok) => t.text(ok ? "selfCheckPassed" : "selfCheckFailed");
-    checks.textContent =
-      t.text("selfCheckVigenere") + ": " + result(vOk) + " · " +
-      t.text("selfCheckAes") + ": " + result(aOk);
+    checks.textContent = t.text("selfCheckVigenere") + ": " + result(vOk);
   }
 
   const source = (fns) => fns.map((f) => f.toString()).join("\n\n");
   if ($("v-code")) {
     $("v-code").textContent = source([keyToShifts, isLetter, shiftLetter, vigenereRun, vigenereEncrypt, vigenereDecrypt]);
   }
-  if ($("a-code")) {
-    $("a-code").textContent = source([xtime, gmul, expandKey, subBytes, shiftRows, mixColumns, addRoundKey, encryptBlock]);
+  if ($("rsa-code")) {
+    $("rsa-code").textContent =
+      "const RSA_MIN_PRIME = 17n;\nconst RSA_MAX_PRIME = 1000n;\n\n" +
+      source([rsaIsPrime, rsaGcd, rsaModInverse, rsaModPow, rsaEncodeUtf8, rsaDecodeUtf8, rsaGenerateKeyPair, rsaEncryptText, rsaDecryptText]);
   }
 
   if ($("v-input")) {
@@ -88,68 +87,84 @@
     runVigenere();
   }
 
-  if ($("a-input")) {
-    let trace = [];
+  if ($("rsa-input")) {
+    let keyPair = null;
+    const encryptButton = $("rsa-encrypt");
+    const decryptButton = $("rsa-decrypt");
+    const generateButton = $("rsa-generate");
 
-    function renderStep(index) {
-      const step = trace[index];
-      const previous = index > 0 ? trace[index - 1].state : null;
-      $("a-step-label").textContent = t.step(step.label);
-      const grid = $("a-state");
-      grid.replaceChildren();
-      for (let row = 0; row < 4; row++) {
-        for (let col = 0; col < 4; col++) {
-          const i = row + 4 * col;
-          const cell = document.createElement("span");
-          cell.textContent = step.state[i].toString(16).padStart(2, "0");
-          if (previous && previous[i] !== step.state[i]) cell.className = "changed";
-          grid.appendChild(cell);
-        }
-      }
-    }
-
-    function showTrace() {
-      const slider = $("a-step");
-      slider.max = String(trace.length - 1);
-      slider.value = "0";
-      renderStep(0);
-      $("a-trace").hidden = false;
-    }
-
-    function aesFail(error) {
-      $("a-output").value = "";
-      $("a-trace").hidden = true;
-      $("a-error").textContent = t.error(error.message);
-    }
-
-    $("a-encrypt").addEventListener("click", () => {
-      $("a-error").textContent = "";
+    function generateKeyPair() {
+      encryptButton.disabled = true;
+      decryptButton.disabled = true;
+      $("rsa-output").value = "";
+      $("rsa-error").textContent = "";
+      $("rsa-trace").hidden = true;
       try {
-        trace = [];
-        $("a-output").value = aesEncryptText($("a-input").value, $("a-key").value, trace);
-        showTrace();
+        keyPair = rsaGenerateKeyPair($("rsa-p").value, $("rsa-q").value);
+        $("rsa-key-status").textContent = t.text("rsaKeysReady");
+        const values = keyPair.parameters;
+        $("rsa-key-details").textContent = t.text("rsaParameters", {
+          p: values.p, q: values.q, n: values.n, phi: values.phi, e: values.e, d: values.d
+        });
+        encryptButton.disabled = false;
+        decryptButton.disabled = false;
       } catch (error) {
-        aesFail(error);
+        keyPair = null;
+        $("rsa-key-details").textContent = "";
+        $("rsa-key-status").textContent = "";
+        $("rsa-error").textContent = t.error(error.message);
       }
-    });
+    }
 
-    $("a-decrypt").addEventListener("click", () => {
-      $("a-error").textContent = "";
+    function rsaFail(error) {
+      $("rsa-output").value = "";
+      $("rsa-trace").hidden = true;
+      $("rsa-error").textContent = t.error(error.message);
+    }
+
+    function showTrace(trace, operation) {
+      const displayed = trace.slice(0, 12).map((step) =>
+        `${step.input}^${step.exponent} mod ${keyPair.publicKey.n} = ${step.output}`);
+      if (trace.length > displayed.length) {
+        displayed.push(t.text("rsaTraceMore", { count: trace.length - displayed.length }));
+      }
+      $("rsa-trace").textContent = [
+        t.text(operation === "encrypt" ? "rsaTraceEncrypt" : "rsaTraceDecrypt"),
+        ...displayed
+      ].join("\n");
+      $("rsa-trace").hidden = false;
+    }
+
+    generateButton.addEventListener("click", generateKeyPair);
+    encryptButton.addEventListener("click", () => {
+      $("rsa-error").textContent = "";
       try {
-        $("a-output").value = aesDecryptHex($("a-input").value, $("a-key").value);
-        $("a-trace").hidden = true;
+        const trace = [];
+        $("rsa-output").value = rsaEncryptText($("rsa-input").value, keyPair.publicKey, trace);
+        showTrace(trace, "encrypt");
       } catch (error) {
-        aesFail(error);
+        rsaFail(error);
       }
     });
 
-    $("a-swap").addEventListener("click", () => {
-      $("a-input").value = $("a-output").value;
-      $("a-output").value = "";
-      $("a-trace").hidden = true;
-      $("a-error").textContent = "";
+    decryptButton.addEventListener("click", () => {
+      $("rsa-error").textContent = "";
+      try {
+        const trace = [];
+        $("rsa-output").value = rsaDecryptText($("rsa-input").value, keyPair.privateKey, trace);
+        showTrace(trace, "decrypt");
+      } catch (error) {
+        rsaFail(error);
+      }
     });
 
-    $("a-step").addEventListener("input", (event) => renderStep(Number(event.target.value)));
+    $("rsa-swap").addEventListener("click", () => {
+      $("rsa-input").value = $("rsa-output").value;
+      $("rsa-output").value = "";
+      $("rsa-error").textContent = "";
+      $("rsa-trace").hidden = true;
+    });
+
+    generateKeyPair();
   }
 })();

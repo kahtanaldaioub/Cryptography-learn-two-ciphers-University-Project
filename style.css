@@ -114,6 +114,8 @@ button.secondary:hover { border-color: var(--green); }
 :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
 .error { min-height: 1.5rem; margin: 0.5rem 0 0; color: var(--error); font-weight: 600; }
+.key-details, .rsa-trace { font: 0.9rem/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.rsa-trace { margin-top: 1rem; padding: 1rem; color: var(--ink); background: #030704; border: 1px solid var(--line); }
 .hint { color: var(--muted); font-size: 0.9rem; }
 
 /* Vigenère tape */
@@ -124,13 +126,6 @@ button.secondary:hover { border-color: var(--green); }
 .t-out { height: 100%; display: grid; place-items: center; color: #06100A; background: var(--green); font-weight: 700; }
 .tape-gap .t-out { color: var(--muted); background: transparent; }
 .tape-more { align-self: center; padding-left: 0.5rem; color: var(--muted); font: 0.85rem var(--sans); white-space: nowrap; }
-
-/* AES state grid */
-input[type="range"] { width: 100%; max-width: 28rem; accent-color: var(--green); }
-#a-step-label { margin-top: 0.5rem; font-family: var(--mono); }
-.state { display: grid; grid-template-columns: repeat(4, 3.3rem); gap: 3px; margin-top: 0.75rem; font-family: var(--mono); }
-.state span { display: grid; place-items: center; height: 3.3rem; background: var(--paper); border: 1px solid var(--line); }
-.state span.changed { color: #06100A; background: var(--lime); border-color: var(--lime); font-weight: 700; }
 
 /* Code */
 details { margin-top: 1.5rem; }
@@ -151,6 +146,4 @@ tbody th { width: 8rem; color: var(--muted); font-weight: 600; }
   .cipher, .compare, .lesson, .experiment, .safety-note { padding: 1rem; }
   .lesson-cards, .steps { grid-template-columns: 1fr; }
   .steps li { min-height: 0; }
-  .state { grid-template-columns: repeat(4, 3rem); }
-  .state span { height: 3rem; }
 }

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="rsaPageTitle">Toy RSA: learn public-key encryption | University Project</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <nav class="site-nav" data-i18n-aria="navHome" aria-label="Home and comparison">
+    <a href="index.html" data-language-link data-i18n="navHome">Home &amp; comparison</a>
+    <a href="vigenere.html" data-language-link data-i18n="navVigenere">Vigenère</a>
+    <a class="active" href="rsa.html" data-language-link data-i18n="navRsa">RSA</a>
+    <button type="button" class="language-switch" id="language-switch">العربية</button>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow" data-i18n="projectLabel">University project · Cryptography</p>
+    <h1 data-i18n="rsaPageHeading">RSA: the arithmetic behind public-key encryption</h1>
+    <p class="lead" data-i18n="rsaPageLead">Follow the key-generation math, then encrypt and decrypt using plain JavaScript modular arithmetic.</p>
+  </header>
+
+  <section class="lesson">
+    <h2 data-i18n="rsaIdeaTitle">The idea in one sentence</h2>
+    <p data-i18n="rsaIdeaText">RSA builds a public key (e, n) and a private key (d, n). Encryption and decryption are modular exponentiation using those linked exponents.</p>
+    <h2 data-i18n="rsaStepsTitle">The RSA steps</h2>
+    <ol class="steps">
+      <li><h3 data-i18n="rsaStepOneTitle">Choose two primes</h3><p data-i18n="rsaStepOneText">For the default example, p = 61 and q = 53. Real RSA uses enormous randomly generated primes; these tiny values are only for learning.</p></li>
+      <li><h3 data-i18n="rsaStepTwoTitle">Calculate the keys</h3><p data-i18n="rsaStepTwoText">Calculate n = p × q and φ(n) = (p − 1)(q − 1). Choose e relatively prime to φ(n), then find d so e × d ≡ 1 (mod φ(n)).</p></li>
+      <li><h3 data-i18n="rsaStepThreeTitle">Encrypt each byte</h3><p data-i18n="rsaStepThreeText">For each message byte m, calculate c = mᵉ mod n using the public key (e, n).</p></li>
+      <li><h3 data-i18n="rsaStepFourTitle">Decrypt each number</h3><p data-i18n="rsaStepFourText">Recover each byte with m = cᵈ mod n using the private key (d, n).</p></li>
+    </ol>
+  </section>
+
+  <section class="experiment">
+    <h2 data-i18n="rsaTryTitle">Try an experiment</h2>
+    <ul>
+      <li data-i18n="rsaTryOne">Encrypt the same message twice. Textbook RSA is deterministic, so both ciphertexts will be identical—that is one reason real RSA needs secure padding.</li>
+      <li data-i18n="rsaTryTwo">Try different small prime values and compare n, φ(n), e, and d.</li>
+    </ul>
+  </section>
+
+  <section class="cipher" aria-labelledby="rsa-demo-title">
+    <h2 id="rsa-demo-title" data-i18n="rsaDemoTitle">Try toy RSA in plain JavaScript</h2>
+    <p class="hint" data-i18n="rsaDemoWarning">INSECURE TOY EXAMPLE — never use this for real data. It uses tiny primes and textbook RSA without padding.</p>
+    <label for="rsa-p" data-i18n="rsaPrimePLabel">Prime p (17–1000)</label>
+    <input id="rsa-p" type="number" value="61" min="17" max="1000" step="1">
+    <label for="rsa-q" data-i18n="rsaPrimeQLabel">Prime q (17–1000, different from p)</label>
+    <input id="rsa-q" type="number" value="53" min="17" max="1000" step="1">
+    <button type="button" id="rsa-generate" class="secondary" data-i18n="rsaGenerateButton">Calculate demo keys</button>
+    <p id="rsa-key-status" class="hint" aria-live="polite"></p>
+    <p id="rsa-key-details" class="key-details" dir="ltr"></p>
+    <label for="rsa-input" data-i18n="rsaMessageLabel">Message to encrypt, or comma-separated decimal ciphertext to decrypt</label>
+    <textarea id="rsa-input" rows="3" spellcheck="false" dir="auto">A</textarea>
+    <div class="actions">
+      <button type="button" id="rsa-encrypt" data-i18n="rsaEncryptButton" disabled>Encrypt with public key</button>
+      <button type="button" id="rsa-decrypt" data-i18n="rsaDecryptButton" disabled>Decrypt with private key</button>
+      <button type="button" id="rsa-swap" class="secondary" data-i18n="rsaSwap">Use result as input</button>
+    </div>
+    <p id="rsa-error" class="error" role="alert"></p>
+    <label for="rsa-output" data-i18n="rsaResultLabel">Result (decimal ciphertext values, separated by commas)</label>
+    <textarea id="rsa-output" rows="4" readonly dir="ltr"></textarea>
+    <pre id="rsa-trace" class="rsa-trace" aria-live="polite" hidden dir="ltr"></pre>
+    <details>
+      <summary data-i18n="showSource">Show the source code</summary>
+      <pre><code id="rsa-code"></code></pre>
+    </details>
+  </section>
+
+  <aside class="safety-note">
+    <h2 data-i18n="rsaSafetyTitle">Important limits of this demo</h2>
+    <p data-i18n="rsaSafetyText">This hand-written textbook RSA is intentionally insecure: its primes are tiny, it has no OAEP padding, and it encrypts each byte independently. It is only a math demonstration. Real systems use vetted cryptographic libraries, secure randomness, large keys, and correct padding; never use this code to protect information.</p>
+  </aside>
+</main>
+<script src="i18n.js"></script>
+<script src="vigenere.js"></script>
+<script src="rsa.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
