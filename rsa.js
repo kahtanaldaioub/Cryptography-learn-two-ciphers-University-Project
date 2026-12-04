@@ -113,7 +113,7 @@ function rsaGenerateKeyPair(pInput, qInput) {
   }
   const p = BigInt(pInput), q = BigInt(qInput);
   if (p < RSA_MIN_PRIME || q < RSA_MIN_PRIME || p > RSA_MAX_PRIME || q > RSA_MAX_PRIME) {
-    throw new Error("Use prime values from 17 through 1000 for this toy demonstration.");
+    throw new Error("Use prime values from 17 through 1000 for this  demonstration.");
   }
   if (!rsaIsPrime(p) || !rsaIsPrime(q)) throw new Error("Both values must be prime numbers.");
   if (p === q) throw new Error("Choose two different prime numbers.");
